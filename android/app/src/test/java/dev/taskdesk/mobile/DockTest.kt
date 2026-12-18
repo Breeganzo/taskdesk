@@ -192,6 +192,9 @@ class DockTest {
         assertEquals("No dot here", Cards.firstSentence("No dot here\nsecond line"))
         assertEquals("Fixed the parse_date helper in date_utils.ts.", Cards.firstSentence("Fixed the `parse_date` helper in date_utils.ts. 3 tests fixed."))
         assertEquals("Done, all tests pass.", Cards.firstSentence("_Done_, **all** tests __pass__."))
+        assertEquals("Fixed the login bug.", Cards.firstSentence("1. Fixed the login bug.\n2. Added tests."))
+        assertEquals("step one done.", Cards.firstSentence("- 2. step one done. Then more."))
+        assertEquals("2026 was the year.", Cards.firstSentence("2026 was the year. More."))
     }
 
     /** Every case of web/cardfold.cases.json (the test resources include web/): the open card folds to one line once

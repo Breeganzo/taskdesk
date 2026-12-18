@@ -249,12 +249,15 @@ object Cards {
     }
 
     private val EMPHASIS = Regex("""(^|[^\p{L}\p{N}_])(__?)(?=\S)(.+?)(?<=\S)\2(?![\p{L}\p{N}_])""")
+    private val LIST_MARK = Regex("""^[>+\-\s]*(?:\d{1,9}[.)]\s+)?""")
     private val LINE_MARK = Regex("""^\s*(?:>\s*|#{1,6}(?:\s+|$))*""")
 
     /** The first sentence of a done card's summary: what an older done card folds to. */
     fun firstSentence(text: String): String {
         // `_`/`__` only as emphasis: an underscore inside a name (`parse_date`) stays (web/headline.ts `noMarks`).
         val t = text.trim().replace(EMPHASIS, "$1$3").replace(Regex("[*`#]"), "").lineSequence().firstOrNull { it.isNotBlank() }.orEmpty().trim()
+            // A list or quote mark ("- ", "1. ") is not the first sentence (web/headline.ts).
+            .replace(LIST_MARK, "")
         val m = Regex("""^(.+?[.!?])(\s|$)""").find(t)
         return m?.groupValues?.get(1) ?: t
     }
