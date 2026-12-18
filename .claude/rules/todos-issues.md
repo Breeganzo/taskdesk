@@ -24,4 +24,6 @@ If the store cannot read a chat's history, `syncCardTodos` keeps its linked issu
 
 CSV import, ClickUp's dates (#4696): its date columns are Unix times, and ClickUp keeps a day without a time at 4:00 in the zone of the person who set it. `csvDate` reads such a time as the day in `tz`, the person's zone (`personZone`, Settings `timeZone`), which `importCsv` and `previewCsv` pass (the route gives the preview the person); without a known zone the service's own, as before. Test in `server/issueimport.test.ts` (the file runs in UTC, the person in India).
 
+CSV import, ClickUp's lists (#4910): ClickUp writes Assignees and Tags as one bracketed list per cell (`[Ada Lovelace,Bob Marsh]`, `[bug,urgent]`, `[]` for none). `listCell` (`server/issueimport.ts`) takes off a pair of brackets around the whole cell before `fromCsv` splits the labels and hands the assignee cell to `personOf`; brackets inside a cell (`[WIP] docs`) stay. Without it the tags were `[bug` and `urgent]`, no name matched a person, and `[]` counted as an assignee (alone: "me", so the to-do missed the backlog).
+
 See also (notes that name the same files; read them before you change shared rules): `http-server-routes`, `android-app`, `cards-iphone`.

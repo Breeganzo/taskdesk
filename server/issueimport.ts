@@ -467,6 +467,14 @@ function personByCell(): (cell: string) => string | null {
   };
 }
 
+/** A cell that lists several values, without the square brackets ClickUp puts around the whole list: its Assignees
+ *  are "[Ada Lovelace,Bob Marsh]", its Tags "[bug,urgent]", an empty list "[]". Only a pair around the whole cell
+ *  goes, so a single label that has brackets inside ("[WIP] docs") stays as it is. */
+export const listCell = (cell: string): string => {
+  const c = cell.trim();
+  return c.startsWith('[') && c.endsWith(']') ? c.slice(1, -1) : c;
+};
+
 /** The rows of a CSV file as ours. `name`: the file's name, the group when the file names no project; `tz`: the
  *  person's time zone, for Unix times (csvDate). */
 export function fromCsv(rows: string[][], name: string, personOf: (cell: string) => string | null = personByCell(), tz?: string | null): { items: ImportedIssue[]; columns: Partial<Record<CsvField, string>> } {
@@ -490,9 +498,9 @@ export function fromCsv(rows: string[][], name: string, personOf: (cell: string)
     const completed = cell(r, 'completed');
     let status = csvStatus(cell(r, 'status'));
     if (completed && !/^(false|no|0)$/i.test(completed) && status !== 'canceled') status = 'done';
-    const assignee = personOf(cell(r, 'assignee'));
+    const assignee = personOf(listCell(cell(r, 'assignee')));
     if (status === 'todo' && !assignee) status = 'backlog';
-    const labels = [...new Set((col.labels ?? []).flatMap((i) => (r[i] ?? '').split(/[,;|]/).map((l) => l.trim().slice(0, 30)).filter(Boolean)))];
+    const labels = [...new Set((col.labels ?? []).flatMap((i) => listCell(r[i] ?? '').split(/[,;|]/).map((l) => l.trim().slice(0, 30)).filter(Boolean)))];
     const due = csvDate(cell(r, 'due'), dueDayFirst, tz);
     const created = csvDate(cell(r, 'created'), createdDayFirst, tz);
     const notes = cell(r, 'notes');
