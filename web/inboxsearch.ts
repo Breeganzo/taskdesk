@@ -70,6 +70,8 @@ export function searchParticipants(messages: InboxMessage[]) {
       if (m.addr) from.add(m.addr);
     }
     if (m.to) to.add(m.to);
+    // to: and cc: are one question here (parseSearch), so the people in Cc count as recipients too.
+    if (m.cc) to.add(m.cc);
     if (m.files?.length) hasAttachment = true;
   }
   return { from: [...from].join("\n"), to: [...to].join("\n"), sent, received, hasAttachment };
@@ -126,7 +128,7 @@ const personHas = (hay: string, v: string) =>
     ? (norm(hay).match(/@[a-z0-9.-]+/g) ?? []).some((a) => { const d = a.slice(1).replace(/\.+$/, ""); return d === v || d.endsWith(`.${v}`); }) ||
       namedLocalPart(hay, v)
     : has(hay, v);
-const textOf = (m: InboxMessage) => [m.from, m.addr ?? "", m.text, m.to ?? "", ...(m.files ?? [])].join("\n");
+const textOf = (m: InboxMessage) => [m.from, m.addr ?? "", m.text, m.to ?? "", m.cc ?? "", ...(m.files ?? [])].join("\n");
 
 /** Whether one conversation matches. `t.starred` counts where the caller knows it (the Inbox does not keep it). Pure. */
 export function matchThread(t: InboxThread & { starred?: boolean }, s: InboxSearch, now: number): boolean {

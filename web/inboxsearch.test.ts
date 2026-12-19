@@ -2,7 +2,7 @@
 // channels' own search gets.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gmailQuery, highlight, marksOf, matchThread, parseSearch, searchThreads, slackQuery, snippetOf } from "./inboxsearch.ts";
+import { gmailQuery, highlight, marksOf, matchThread, parseSearch, searchParticipants, searchThreads, slackQuery, snippetOf } from "./inboxsearch.ts";
 import type { InboxThread } from "./inbox-rules.ts";
 
 const now = 1_800_000_000_000;
@@ -74,6 +74,15 @@ test("matchThread: from:, to:, subject:, is:unread, has:attachment, in:", () => 
   assert.ok(!matchThread(later, parseSearch("in:inbox"), now));
   assert.ok(!matchThread(th("s"), parseSearch("is:starred"), now), "the Inbox does not know stars: Gmail's search finds them");
   assert.ok(matchThread({ ...th("s"), starred: true }, parseSearch("is:starred"), now));
+});
+
+test("matchThread: cc: and to: find the people in Cc, in a mail to me and in my own", () => {
+  const t = th("c", { messages: [{ id: "1", from: "Ann", addr: "ann@example.com", at: now, text: "hi", to: "tim@example.com", cc: "Bob Marsh <bob@example.com>" }, { id: "2", from: "Tim", fromMe: true, at: now + 1, text: "ok", to: "ann@example.com", cc: "cleo@example.com" }] });
+  for (const q of ["cc:bob", "cc:bob@example.com", "to:bob", "cc:cleo", "cc:ann", "bob marsh"]) assert.ok(matchThread(t, parseSearch(q), now), q);
+  assert.ok(!matchThread(t, parseSearch("cc:dora"), now));
+  assert.ok(!matchThread(t, parseSearch("-cc:bob"), now), "the negation too");
+  // The list the server keeps for a long conversation (searchParticipants) has them as well.
+  assert.ok(matchThread({ ...t, messages: [], searchParticipants: searchParticipants(t.messages) }, parseSearch("cc:cleo"), now));
 });
 
 test("matchThread: -from:, -to:, -subject:, -in:later keep their negation", () => {

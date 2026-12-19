@@ -28,6 +28,8 @@ A mail header's encoded words (`decodeWords` in `kit/lib/inboxsync.mjs`) read as
 
 Inbox search's from:/to: (`personHas` in `web/inboxsearch.ts`): a bare domain matches only an address's own domain or a subdomain of it (#3169), and a value shaped like a domain also matches an address's whole local part when the person's name there has its words (`namedLocalPart`: from:jane.doe finds "Jane Doe" <jane.doe@example.com>; github.com@evil.example is not from:github.com). Tests in `web/inboxsearch.test.ts`.
 
+A synced mail keeps its Cc header next to To (`cc` on the message: `gmailThread` in `kit/lib/inboxsync.mjs`, `cleanMessage` in `server/inbox.ts`, `InboxMessage` in `web/inbox-rules.ts`). The search's to:/cc: (`searchParticipants`) and New mail's suggestions (`contactsOf` in `web/mailcompose.ts`) read both; read only `to` again and nobody in Cc is found or suggested (#5398). Mail synced before this has no `cc` until the sync reads its conversation again. Tests in `web/inboxsearch.test.ts`, `web/mailcompose.test.ts` and `kit/test/inboxsync.test.mjs`.
+
 Slack's text search does not know Dreamshift's Inbox or Archive state. After the provider returns results, the search route uses the known thread's current folder for `in:inbox` and `in:archive`; unknown hits remain available in unscoped searches. Gmail's folder operators still run at Gmail. Tests in `server/inboxsearch.test.ts`.
 
 Gmail gives each mail part's own bytes: a text part reads in the charset its Content-Type names (`partText` in `kit/lib/inboxsync.mjs`), UTF-8 when it names none or one the runtime does not know.

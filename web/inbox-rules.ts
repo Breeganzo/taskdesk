@@ -23,6 +23,8 @@ export type InboxMessage = {
   at: number;
   text: string;
   to?: string;
+  /** Mail: the Cc header, when the mail has one (the search's cc: and New mail's suggestions). */
+  cc?: string;
   /** In a channel with sub-threads (Slack): the id of the message this one answers in its thread. */
   reply?: string;
   url?: string;

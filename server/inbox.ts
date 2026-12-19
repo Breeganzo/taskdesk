@@ -319,6 +319,7 @@ function cleanMessage(m: Record<string, unknown>, i: number): InboxMessage | nul
     at,
     text,
     to: str(m.to, 400),
+    cc: str(m.cc, 400),
     addr: typeof m.addr === 'string' && m.addr.includes('@') ? str(m.addr, 200) : undefined,
     reply: str(m.reply, 200),
     url: str(m.url, 1000),

@@ -393,6 +393,8 @@ export function gmailThread(th, me, { any = false } = {}) {
       at: Number(m.internalDate) || Date.now(),
       text: clip(stripQuoted(bodyOf(m.payload)) || tidyText(decodeEntities(m.snippet ?? ''))),
       to: cutText(header(m.payload, 'To'), 400) || undefined,
+      // Who else the mail went to: the Inbox's cc: search and New mail's suggestions read it next to To.
+      cc: cutText(header(m.payload, 'Cc'), 400) || undefined,
       // Attachment names (the Inbox's search: has:attachment), only when there are some.
       ...(() => {
         const files = mailParts(m.payload).files.map(f => cutText(String(f.name), 200)).slice(0, 20)

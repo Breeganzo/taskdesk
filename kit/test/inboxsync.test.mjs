@@ -168,6 +168,17 @@ test('gmailThread: encoded-word senders and subjects read as text', () => {
   assert.equal(t.messages[0].addr, 'j@example.com')
 })
 
+test('gmailThread: the Cc header is kept next to To, and left out when the mail has none', () => {
+  const mail = (id, extra) => ({
+    id,
+    labelIds: ['INBOX'],
+    internalDate: '1700000000000',
+    payload: { mimeType: 'text/plain', headers: [{ name: 'From', value: 'Ann <ann@example.com>' }, { name: 'To', value: 'me@example.com' }, { name: 'Subject', value: 'Plan' }, ...extra], body: { data: enc('hi') } },
+  })
+  const t = s.gmailThread({ id: 't-cc', messages: [mail('m1', [{ name: 'Cc', value: 'Bob Marsh <bob@example.com>, cleo@example.com' }]), mail('m2', [])] }, 'me@example.com')
+  assert.deepEqual(t.messages.map(m => [m.to, m.cc]), [['me@example.com', 'Bob Marsh <bob@example.com>, cleo@example.com'], ['me@example.com', undefined]])
+})
+
 test('gmailThread: a long To header cut at 400 keeps a whole emoji', () => {
   const th = {
     id: 't8',
